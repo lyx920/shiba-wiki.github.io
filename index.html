@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>柴犬知識 Wiki</title>
+  <style>
+    :root {
+      --ink: #24313b;
+      --muted: #6d7b84;
+      --paper: #fffaf3;
+      --card: rgba(255, 255, 255, 0.9);
+      --line: #eadfce;
+      --accent: #c9693d;
+      --accent-dark: #91452b;
+      --sage: #71886d;
+      --shadow: 0 18px 45px rgba(78, 55, 32, 0.11);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(242, 184, 112, 0.22), transparent 30rem),
+        linear-gradient(135deg, #fffaf3 0%, #f5efe7 100%);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent-dark); }
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .hero { padding: 64px 0 34px; display: grid; gap: 28px; grid-template-columns: 1.15fr .85fr; align-items: end; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent-dark); font-weight: 800; letter-spacing: .13em; font-size: .78rem; }
+    h1, h2, h3 { line-height: 1.25; margin: 0; }
+    h1 { font-size: clamp(2.3rem, 6vw, 5rem); letter-spacing: -.045em; }
+    .hero p { color: var(--muted); max-width: 650px; margin: 18px 0 0; font-size: 1.08rem; }
+    .hero-mark { justify-self: end; width: min(250px, 55vw); aspect-ratio: 1; border-radius: 42% 58% 55% 45%; background: #ebad6d; position: relative; box-shadow: var(--shadow); transform: rotate(7deg); }
+    .hero-mark::before, .hero-mark::after { content: ""; position: absolute; top: 23%; width: 23%; height: 30%; background: #f7d6a8; border-radius: 65% 35% 45% 55%; }
+    .hero-mark::before { left: 16%; transform: rotate(-28deg); }
+    .hero-mark::after { right: 16%; transform: rotate(28deg); }
+    .hero-mark span { position: absolute; inset: 42% 25% 23%; border-radius: 45%; background: #fff4df; }
+    .hero-mark span::after { content: ""; position: absolute; left: 43%; top: 43%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #4b3630; box-shadow: -30px 19px 0 -5px #4b3630, 30px 19px 0 -5px #4b3630; }
+    .panel { background: var(--card); border: 1px solid rgba(234, 223, 206, .9); border-radius: 26px; box-shadow: var(--shadow); }
+    .nav { position: sticky; top: 12px; z-index: 5; display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; margin-bottom: 30px; backdrop-filter: blur(12px); }
+    .nav a { text-decoration: none; padding: 8px 13px; border-radius: 99px; color: var(--muted); font-size: .92rem; }
+    .nav a:hover, .nav a:focus-visible { background: #f8e4d2; color: var(--accent-dark); outline: none; }
+    .section { margin: 44px 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .section-heading h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+    .section-heading p { color: var(--muted); margin: 0; }
+    .graph-wrap { padding: 20px; overflow: hidden; }
+    .graph { width: 100%; min-height: 330px; display: block; }
+    .edge { stroke: #d8c4ad; stroke-width: 3; stroke-linecap: round; }
+    .edge-dash { stroke-dasharray: 8 9; }
+    .node { cursor: pointer; }
+    .node circle { fill: #fff7ec; stroke: var(--accent); stroke-width: 3; transition: .2s ease; }
+    .node circle.central { fill: var(--accent); stroke: #a45231; }
+    .node:hover circle, .node:focus circle { transform: scale(1.06); transform-origin: center; }
+    .node text { text-anchor: middle; dominant-baseline: middle; font-weight: 800; fill: var(--ink); pointer-events: none; }
+    .node.central text { fill: white; }
+    .legend { display: flex; flex-wrap: wrap; gap: 9px; margin: 8px 4px 0; color: var(--muted); font-size: .9rem; }
+    .legend span { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: #fffdf9; }
+    .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .note-card { padding: 25px; scroll-margin-top: 90px; transition: box-shadow .2s ease, transform .2s ease; }
+    .note-card.is-active { box-shadow: 0 0 0 3px rgba(201, 105, 61, .24), var(--shadow); transform: translateY(-2px); }
+    .note-card.full { grid-column: 1 / -1; }
+    .note-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .badge { display: inline-flex; padding: 3px 10px; border-radius: 99px; background: #f8e4d2; color: var(--accent-dark); font-size: .8rem; font-weight: 800; }
+    .topic { color: var(--muted); font-size: .9rem; }
+    .note-card h2 { font-size: 1.55rem; }
+    .note-card h3 { color: var(--sage); font-size: 1.04rem; margin: 21px 0 7px; }
+    .note-card p { margin: 8px 0; }
+    .note-card ul, .note-card ol { padding-left: 1.35rem; margin: 8px 0; }
+    .note-card li { margin: 8px 0; }
+    .note-card a { overflow-wrap: anywhere; }
+    .source-box { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 15px; }
+    .source-box h3 { margin-top: 0; }
+    .source-box ul { margin-bottom: 0; }
+    .source-box li { margin: 5px 0; }
+    .needs-check { color: #865f36; background: #fff2d9; border-radius: 7px; padding: 0 4px; }
+    footer { color: var(--muted); font-size: .9rem; padding: 20px 0 54px; text-align: center; }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; padding-top: 38px; }
+      .hero-mark { justify-self: start; width: 150px; }
+      .notes-grid { grid-template-columns: 1fr; }
+      .note-card.full { grid-column: auto; }
+      .graph { min-height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">SHIBA INU · KNOWLEDGE WIKI</p>
+        <h1>柴犬知識 Wiki</h1>
+        <p>以現有 Markdown 筆記整理柴犬的總覽、特徵、歷史、照護與資料來源。每個可查證的重點都保留原筆記中的來源網址。</p>
+      </div>
+      <div class="hero-mark" aria-hidden="true"><span></span></div>
+    </header>
+
+    <nav class="nav panel" aria-label="主要導覽">
+      <a href="#graph">知識圖</a>
+      <a href="#notes">筆記內容</a>
+      <a href="#note-shiba-inu">柴犬總覽</a>
+      <a href="#note-traits">特徵</a>
+      <a href="#note-history">歷史</a>
+      <a href="#note-care">照護</a>
+      <a href="#note-sources">資料來源</a>
+    </nav>
+
+    <main>
+      <section class="section" id="graph">
+        <div class="section-heading">
+          <div><p class="eyebrow">STRUCTURE</p><h2>知識圖</h2></div>
+          <p>點選節點可跳至對應筆記。</p>
+        </div>
+        <div class="panel graph-wrap">
+          <svg class="graph" viewBox="0 0 700 330" role="img" aria-label="柴犬知識圖，顯示柴犬與特徵、歷史、照護、資料來源的連線">
+            <line class="edge" x1="350" y1="160" x2="140" y2="75"></line>
+            <line class="edge" x1="350" y1="160" x2="560" y2="75"></line>
+            <line class="edge" x1="350" y1="160" x2="140" y2="260"></line>
+            <line class="edge" x1="350" y1="160" x2="560" y2="260"></line>
+            <line class="edge edge-dash" x1="140" y1="75" x2="560" y2="260"></line>
+            <line class="edge edge-dash" x1="560" y1="75" x2="140" y2="260"></line>
+            <g class="node" data-target="shiba-inu" tabindex="0" role="button" aria-label="跳至柴犬總覽"><circle class="central" cx="350" cy="160" r="62"></circle><text x="350" y="160">柴犬</text></g>
+            <g class="node" data-target="traits" tabindex="0" role="button" aria-label="跳至特徵"><circle cx="140" cy="75" r="48"></circle><text x="140" y="75">特徵</text></g>
+            <g class="node" data-target="history" tabindex="0" role="button" aria-label="跳至歷史"><circle cx="560" cy="75" r="48"></circle><text x="560" y="75">歷史</text></g>
+            <g class="node" data-target="care" tabindex="0" role="button" aria-label="跳至照護"><circle cx="140" cy="260" r="48"></circle><text x="140" y="260">照護</text></g>
+            <g class="node" data-target="sources" tabindex="0" role="button" aria-label="跳至資料來源"><circle cx="560" cy="260" r="48"></circle><text x="560" y="260">資料來源</text></g>
+          </svg>
+          <div class="legend"><span>實線：總覽連結</span><span>虛線：筆記中的相關連結</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="notes">
+        <div class="section-heading">
+          <div><p class="eyebrow">NOTEBOOK</p><h2>筆記內容</h2></div>
+          <p>內容來自 Shiba_Wiki/notes/。</p>
+        </div>
+        <div class="notes-grid" id="notes-grid"></div>
+      </section>
+    </main>
+
+    <footer>柴犬知識 Wiki · 內容依現有 Markdown 筆記整理</footer>
+  </div>
+
+  <script>
+    const notes = [
+      {
+        id: 'shiba-inu', title: '柴犬總覽', type: 'topic', topic: '柴犬', full: true,
+        sections: [
+          { heading: '簡介', items: [
+            '柴犬（Shiba Inu）是源自日本的犬種；FCI 將其列在日本犬種之下，標準編號為 257。[FCI 犬種標準](https://www.fci.be/en/nomenclature/SHIBA-257.html)',
+            '美國養犬俱樂部（AKC）將柴犬描述為日本原生犬種中體型較小者，早期用途是於山地協助獵捕鳥類與小型獵物。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '柴犬通常給人警覺、獨立且活躍的印象；飼養時需要穩定的日常活動、清楚的一致規則，以及從小開始的社會化。個別犬隻的健康、性格與需求仍應由飼主和獸醫依實際情況評估。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/) [WSAVA 全球營養指引](https://wsava.org/global-guidelines/global-nutrition-guidelines/)'
+          ]},
+          { heading: '延伸筆記', items: [
+            '外觀、性格與活動需求：[[traits]]', '起源與歷史：[[history]]', '飲食、運動、梳毛與訓練：[[care]]', '集中資料來源：[[sources]]'
+          ]},
+          { heading: '待查證事項', items: ['Orthopedic Foundation for Animals（OFA）的犬種瀏覽頁面提供柴犬健康檢測資料查詢入口；具體遺傳疾病風險與篩檢建議仍應依檢測結果和獸醫評估。[OFA 犬種健康檢測資料](https://ofa.org/chic-programs/browse-by-breed/?breed=SHI)', '日本不同地區的地方型差異：需要查證。'] }
+        ]
+      },
+      {
+        id: 'traits', title: '柴犬特徵', type: 'trait', topic: '柴犬',
+        sections: [
+          { heading: '外觀', items: [
+            'FCI 的柴犬標準將其列為日本犬種，並提供體型比例、被毛、顏色與步態等正式標準；需要精確數值時應直接查閱標準原文。[FCI 犬種標準](https://www.fci.be/en/nomenclature/SHIBA-257.html)',
+            'AKC 的犬種介紹指出，柴犬具有直立耳、捲曲或彎曲的尾巴，以及雙層被毛；被毛顏色包括紅色、黑色與棕褐色，以及芝麻色系等，實際認可色彩應以犬展標準為準。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)'
+          ]},
+          { heading: '性格', items: [
+            'AKC 將柴犬描述為警覺、活潑、專注且獨立的犬種；部分個體對陌生人較保留，因此早期、持續且正向的社會化很重要。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '個體性格與「每隻柴犬都一定親人或一定好鬥」等說法：需要查證。'
+          ]},
+          { heading: '活動需求', items: [
+            '柴犬是活躍犬種，需要規律散步、遊戲與探索等身體活動；只提供短暫排泄散步是否足夠，需依年齡、健康與個體精力評估。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '心理活動安排、活動強度與時間需要查證，應由獸醫或合格訓練師依個體調整。'
+          ]},
+          { heading: '相關筆記', items: ['[[shiba-inu]] · [[history]] · [[care]] · [[sources]]'] }
+        ]
+      },
+      {
+        id: 'history', title: '柴犬起源與歷史', type: 'history', topic: '柴犬',
+        sections: [
+          { heading: '起源', items: [
+            '柴犬原產於日本。FCI 將柴犬列入日本犬種，正式犬種標準編號為 257。[FCI 犬種標準](https://www.fci.be/en/nomenclature/SHIBA-257.html)',
+            'AKC 的犬種資料指出，柴犬早期在日本山地協助獵捕鳥類與小型獵物。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)'
+          ]},
+          { heading: '保存與現代發展', items: [
+            '日本犬保存會（NIPPO）是以日本犬保存為主題的組織；其官方網站可作為日本犬保存制度與相關資料的入口。[日本犬保存會（NIPPO）](https://www.nihonken-hozonkai.or.jp/)',
+            'AKC 將柴犬描述為古老的日本犬種，並指出牠曾被用作獵犬。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '更完整的保存、標準形成與海外發展時間線需要查證。'
+          ]},
+          { heading: '相關筆記', items: ['[[shiba-inu]] · [[traits]] · [[care]] · [[sources]]'] }
+        ]
+      },
+      {
+        id: 'care', title: '柴犬照護', type: 'care', topic: '柴犬',
+        sections: [
+          { heading: '飲食', items: [
+            '飲食應優先選擇符合犬隻生命階段、標示完整均衡的食品，並依包裝建議、體態變化與獸醫意見調整份量；WSAVA 提供全球犬貓營養評估與飼主選食的指引。[WSAVA 全球營養指引](https://wsava.org/global-guidelines/global-nutrition-guidelines/)',
+            'WSAVA 的營養指引以生命階段、完整均衡與個體體態作為飲食評估方向；柴犬適用的精確熱量與份量不應以單一固定數字套用，應由獸醫評估。[WSAVA 全球營養指引](https://wsava.org/global-guidelines/global-nutrition-guidelines/)'
+          ]},
+          { heading: '運動', items: [
+            '柴犬屬於活躍犬種，需要規律散步、遊戲與探索活動；活動量應按年齡、體況、天氣與獸醫建議調整。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '外出管理與脫逃預防的具體器材和訓練方案需要查證；應依個體情況向獸醫或合格訓練師詢問。'
+          ]},
+          { heading: '梳毛與日常整理', items: [
+            '柴犬有雙層被毛，應安排規律梳毛以移除脫落毛髮並檢查皮膚；換毛期可能需要增加整理頻率。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '洗澡、剪指甲、清潔耳朵與牙齒的安排需要查證並依個體狀況調整；皮膚、耳朵或口腔異常時應請獸醫評估。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)'
+          ]},
+          { heading: '訓練', items: [
+            '柴犬具有獨立性，建議從幼犬期開始社會化與基礎訓練，採用短時間、清楚一致且以獎勵為主的方法。[AKC 柴犬犬種介紹](https://www.akc.org/dog-breeds/shiba-inu/)',
+            '訓練方法應避免恐嚇或疼痛。[AVSAB 立場聲明](https://avsab.org/resources/position-statements/)',
+            '針對吠叫、護食、恐懼或攻擊等問題的個別處理步驟需要查證，應尋求合格訓練師或獸醫行為專業協助。'
+          ]},
+          { heading: '相關筆記', items: ['[[shiba-inu]] · [[traits]] · [[history]] · [[sources]]'] }
+        ]
+      },
+      {
+        id: 'sources', title: '柴犬資料來源', type: 'source', topic: '柴犬', full: true,
+        sections: [
+          { heading: '來源說明', items: ['以下來源集中支援 [[shiba-inu]]、[[traits]]、[[history]] 與 [[care]] 的內容。引用時應回到原始頁面確認最新文字與版本。'] },
+          { heading: '來源清單', ordered: true, items: [
+            '**American Kennel Club（AKC）— Shiba Inu**  https://www.akc.org/dog-breeds/shiba-inu/  用途：犬種概覽、外觀、性格、活動需求、被毛與訓練方向。',
+            '**Fédération Cynologique Internationale（FCI）— Shiba**  https://www.fci.be/en/nomenclature/SHIBA-257.html  用途：正式犬種分類與犬種標準入口。',
+            '**日本犬保存會（NIPPO）官方網站**  https://www.nihonken-hozonkai.or.jp/  用途：日本犬保存相關組織與資料入口。',
+            '**World Small Animal Veterinary Association（WSAVA）— Global Nutrition Guidelines**  https://wsava.org/global-guidelines/global-nutrition-guidelines/  用途：犬貓完整均衡飲食、營養評估與飼主選食原則。',
+            '**Orthopedic Foundation for Animals（OFA）— Browse by Breed**  https://ofa.org/chic-programs/browse-by-breed/?breed=SHI  用途：查詢柴犬可用的健康檢測資料入口。',
+            '**American Veterinary Society of Animal Behavior（AVSAB）— Position Statements**  https://avsab.org/resources/position-statements/  用途：以獎勵為主、避免恐嚇或疼痛的訓練原則。'
+          ]},
+          { heading: '使用限制', items: [
+            '網頁內容可能更新；若來源頁面無法取得或內容與筆記不一致，標記為「需要查證」並暫停擴寫。',
+            '醫療、營養與行為問題不能只依 Wiki 判斷，應由獸醫或合格專業人員評估。'
+          ]}
+        ]
+      }
+    ];
+
+    const noteById = Object.fromEntries(notes.map(note => [note.id, note]));
+    const typeNames = { topic: 'topic', trait: 'trait', history: 'history', care: 'care', source: 'source' };
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    }
+
+    function inlineMarkdown(value) {
+      let text = escapeHtml(value);
+      const placeholders = [];
+      const save = html => { const key = `___LINK_${placeholders.length}___`; placeholders.push(html); return key; };
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_, label, url) => save(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`));
+      text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\[\[([^\]]+)\]\]/g, (_, target) => {
+        const id = target.trim();
+        const note = noteById[id];
+        return note ? save(`<a href="#note-${id}" class="wiki-link" data-note-target="${id}">[[${target}]]</a>`) : `<span class="needs-check">[[${target}]]</span>`;
+      });
+      text = text.replace(/(^|[\s])((?:https?:\/\/)[^\s<]+)/g, (_, prefix, url) => `${prefix}${save(`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`)}`);
+      placeholders.forEach((html, index) => { text = text.replace(`___LINK_${index}___`, html); });
+      if (text.includes('需要查證')) text = text.replace(/需要查證/g, '<span class="needs-check">需要查證</span>');
+      return text;
+    }
+
+    function collectUrls(note) {
+      const urls = new Set();
+      note.sections.forEach(section => section.items.forEach(item => {
+        const matches = item.match(/https?:\/\/[^\s)]+/g) || [];
+        matches.forEach(url => urls.add(url.replace(/[。，。]+$/, '')));
+      }));
+      return [...urls];
+    }
+
+    function renderSection(section) {
+      const visibleItems = section.items.filter(item => !item.includes('需要查證'));
+      if (!visibleItems.length) return '';
+      const listTag = section.ordered ? 'ol' : 'ul';
+      return `<section><h3>${section.heading}</h3><${listTag}>${visibleItems.map(item => `<li>${inlineMarkdown(item)}</li>`).join('')}</${listTag}></section>`;
+    }
+    function renderNote(note) {
+      const urls = collectUrls(note);
+      const sources = urls.length ? `<div class="source-box"><h3>本篇來源網址</h3><ul>${urls.map(url => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a></li>`).join('')}</ul></div>` : '';
+      return `<article class="note-card panel${note.full ? ' full' : ''}" id="note-${note.id}"><h2>${note.title}</h2><div class="note-meta"><span class="badge">${typeNames[note.type]}</span><span class="topic">主題：${note.topic}</span></div>${note.sections.map(renderSection).join('')}${sources}</article>`;
+    }
+
+    document.getElementById('notes-grid').innerHTML = notes.map(renderNote).join('');
+
+    function goToNote(id) {
+      const element = document.getElementById(`note-${id}`);
+      if (!element) return;
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.note-card').forEach(card => card.classList.remove('is-active'));
+      element.classList.add('is-active');
+      window.setTimeout(() => element.classList.remove('is-active'), 1500);
+    }
+
+    document.addEventListener('click', event => {
+      const target = event.target.closest('[data-note-target], .node[data-target]');
+      if (!target) return;
+      event.preventDefault();
+      goToNote(target.dataset.noteTarget || target.dataset.target);
+    });
+
+    document.querySelectorAll('.node[data-target]').forEach(node => {
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToNote(node.dataset.target); }
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
